@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"log"
@@ -129,6 +130,15 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 	case "movie":
 		rootFolder := config.RadarrRootFolder
 		errAdd = radarrClient.AddMovieByTMDB(tmdbID, 7, rootFolder)
+		if errors.Is(errAdd, radarr.ErrMovieAlreadyExists) {
+			// Movie already exists, show informational message instead of error
+			redirectURL := r.Header.Get("Referer")
+			if redirectURL == "" {
+				redirectURL = "/"
+			}
+			showPopupAndRedirect(w, "This movie has already been requested and is in your library.", redirectURL)
+			return
+		}
 		successMessage = "Movie request successfully submitted!"
 
 	case "tv":
