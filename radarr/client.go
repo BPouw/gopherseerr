@@ -105,9 +105,9 @@ func (c *Client) AddMovieByTMDB(tmdbID int, qualityProfileID int, rootFolder str
 
 // APIError represents an error response from the Radarr API
 type APIError struct {
-	PropertyName   string `json:"propertyName"`
-	ErrorMessage   string `json:"errorMessage"`
-	AttemptedValue any    `json:"attemptedValue"`
-	Severity       string `json:"severity"`
-	ErrorCode      string `json:"errorCode"`
+	PropertyName   string      `json:"propertyName"`
+	ErrorMessage   string      `json:"errorMessage"`
+	AttemptedValue interface{} `json:"attemptedValue"`
+	Severity       string      `json:"severity"`
+	ErrorCode      string      `json:"errorCode"`
 }

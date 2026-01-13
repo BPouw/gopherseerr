@@ -131,11 +131,15 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 		rootFolder := config.RadarrRootFolder
 		errAdd = radarrClient.AddMovieByTMDB(tmdbID, 7, rootFolder)
 		if errors.Is(errAdd, radarr.ErrMovieAlreadyExists) {
-			successMessage = "This movie has already been requested and is in your library."
-			errAdd = nil // Clear the error since we're handling it gracefully
-		} else {
-			successMessage = "Movie request successfully submitted!"
+			// Movie already exists, show informational message instead of error
+			redirectURL := r.Header.Get("Referer")
+			if redirectURL == "" {
+				redirectURL = "/"
+			}
+			showPopupAndRedirect(w, "This movie has already been requested and is in your library.", redirectURL)
+			return
 		}
+		successMessage = "Movie request successfully submitted!"
 
 	case "tv":
 		rootFolder := config.SonarrRootFolder
