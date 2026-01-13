@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"log"
@@ -129,7 +130,12 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 	case "movie":
 		rootFolder := config.RadarrRootFolder
 		errAdd = radarrClient.AddMovieByTMDB(tmdbID, 7, rootFolder)
-		successMessage = "Movie request successfully submitted!"
+		if errors.Is(errAdd, radarr.ErrMovieAlreadyExists) {
+			successMessage = "This movie has already been requested and is in your library."
+			errAdd = nil // Clear the error since we're handling it gracefully
+		} else {
+			successMessage = "Movie request successfully submitted!"
+		}
 
 	case "tv":
 		rootFolder := config.SonarrRootFolder
